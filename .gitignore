@@ -1,0 +1,18 @@
+# Backend secrets
+backend/.env
+
+# Frontend secrets
+frontend/.env.local
+
+# Dependencies
+frontend/node_modules/
+
+# Build files
+frontend/.next/
+
+# Python
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store

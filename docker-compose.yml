@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: story-cowriter-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1253
+      POSTGRES_DB: story_cowriter
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/pgvector.sql:/docker-entrypoint-initdb.d/01-pgvector.sql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/02-schema.sql
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/03-seed.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: story-cowriter-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:1253@postgres:5432/story_cowriter
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-AQ.Ab8RN6LGW1s7zYy5wvjiAahejwhs21mNhQQH3i7Q0VppDpor8A}
+      EMBEDDING_MODEL: models/text-embedding-004
+      LLM_MODEL: gemini-2.5-flash
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: story-cowriter-frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pgdata:
