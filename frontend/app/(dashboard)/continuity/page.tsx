@@ -5,6 +5,7 @@ import Header from "@/components/shared/Header";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
 import { getStories, getContinuityReports } from "@/lib/api";
 import type { Story, ContinuityReport } from "@/lib/types";
+import { CheckCircle2, XCircle, AlertTriangle, ShieldCheck, BookOpen, Users, Clock, FileText } from "lucide-react";
 
 function ScoreCard({ label, score, color }: { label: string; score: number; color: string }) {
   return (
@@ -80,33 +81,77 @@ export default function ContinuityPage() {
           {/* Latest Report Details */}
           {latestReport && (
             <div className="glass-card p-6 mb-6">
-              <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">Latest Report</h3>
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-                <div className="text-center">
-                  <p className={`text-2xl font-bold ${latestReport.character_score >= 80 ? "text-emerald-400" : latestReport.character_score >= 60 ? "text-amber-400" : "text-red-400"}`}>
-                    {latestReport.character_score}%
-                  </p>
-                  <p className="text-[10px] text-gray-500 uppercase">Characters</p>
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h3 className="text-sm font-semibold text-gray-200 uppercase tracking-wider mb-1 flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-violet-400" /> Latest Report Analysis
+                  </h3>
+                  <p className="text-xs text-gray-400">Detailed breakdown of the most recent consistency scan.</p>
                 </div>
-                <div className="text-center">
-                  <p className={`text-2xl font-bold ${latestReport.timeline_score >= 80 ? "text-emerald-400" : latestReport.timeline_score >= 60 ? "text-amber-400" : "text-red-400"}`}>
-                    {latestReport.timeline_score}%
-                  </p>
-                  <p className="text-[10px] text-gray-500 uppercase">Timeline</p>
-                </div>
-                <div className="text-center">
-                  <p className={`text-2xl font-bold ${latestReport.world_rule_score >= 80 ? "text-emerald-400" : latestReport.world_rule_score >= 60 ? "text-amber-400" : "text-red-400"}`}>
-                    {latestReport.world_rule_score}%
-                  </p>
-                  <p className="text-[10px] text-gray-500 uppercase">World Rules</p>
-                </div>
-                <div className="text-center">
-                  <p className={`text-2xl font-bold ${latestReport.overall_score >= 80 ? "text-emerald-400" : latestReport.overall_score >= 60 ? "text-amber-400" : "text-red-400"}`}>
-                    {latestReport.overall_score}%
-                  </p>
-                  <p className="text-[10px] text-gray-500 uppercase">Overall</p>
+                {/* Badges */}
+                <div className="flex items-center gap-3">
+                  {(latestReport.report as any)?.continuity_confidence !== undefined && (
+                    <div className="rounded-full bg-blue-500/10 border border-blue-500/20 px-3 py-1 flex items-center gap-1.5">
+                      <span className="text-xs font-semibold text-blue-400">
+                        {Math.round((latestReport.report as any).continuity_confidence * 100)}% Confidence
+                      </span>
+                    </div>
+                  )}
+                  {latestReport.overall_score >= 80 ? (
+                    <div className="rounded-full bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                      <span className="text-xs font-semibold text-emerald-400">Passed</span>
+                    </div>
+                  ) : (
+                    <div className="rounded-full bg-red-500/10 border border-red-500/20 px-3 py-1 flex items-center gap-1.5">
+                      <XCircle className="w-3.5 h-3.5 text-red-500" />
+                      <span className="text-xs font-semibold text-red-400">Failed</span>
+                    </div>
+                  )}
                 </div>
               </div>
+              
+              {/* Score Progress Bars */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                {[
+                  { label: "Characters", score: latestReport.character_score, color: "bg-amber-400", bg: "bg-amber-400/20" },
+                  { label: "Timeline", score: latestReport.timeline_score, color: "bg-cyan-400", bg: "bg-cyan-400/20" },
+                  { label: "World Rules", score: latestReport.world_rule_score, color: "bg-violet-400", bg: "bg-violet-400/20" },
+                  { label: "Overall Consistency", score: latestReport.overall_score, color: latestReport.overall_score >= 80 ? "bg-emerald-400" : "bg-red-400", bg: latestReport.overall_score >= 80 ? "bg-emerald-400/20" : "bg-red-400/20" },
+                ].map((stat, i) => (
+                  <div key={i} className="flex flex-col gap-2">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-300">{stat.label}</span>
+                      <span className="font-bold text-gray-100">{stat.score}%</span>
+                    </div>
+                    <div className="h-2 rounded-full bg-gray-800 overflow-hidden">
+                      <div className={`h-full rounded-full animate-fill ${stat.color}`} style={{ width: `${stat.score}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Source Counts */}
+              {(latestReport.report as any)?.validated_sources && (
+                <div className="flex flex-wrap gap-4 py-3 border-y border-gray-800/50 mb-4">
+                  <div className="flex items-center gap-1.5 text-xs text-gray-400">
+                    <BookOpen className="w-3.5 h-3.5 text-gray-500" />
+                    <span>Bible: {(latestReport.report as any).validated_sources.story_bible_entries || 0}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 text-xs text-gray-400">
+                    <Users className="w-3.5 h-3.5 text-gray-500" />
+                    <span>Chars: {(latestReport.report as any).validated_sources.characters || 0}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 text-xs text-gray-400">
+                    <Clock className="w-3.5 h-3.5 text-gray-500" />
+                    <span>Events: {(latestReport.report as any).validated_sources.timeline_events || 0}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 text-xs text-gray-400">
+                    <FileText className="w-3.5 h-3.5 text-gray-500" />
+                    <span>Chapters: {(latestReport.report as any).validated_sources.previous_chapters || 0}</span>
+                  </div>
+                </div>
+              )}
 
               {/* Issues and Suggestions from report JSONB */}
               {latestReport.report && (
@@ -115,9 +160,10 @@ export default function ContinuityPage() {
                     <div className="mt-4">
                       <h4 className="text-xs text-red-400 font-medium mb-2">⚠️ Issues Detected</h4>
                       <div className="space-y-1">
-                        {(latestReport.report.issues as string[]).map((issue: string, i: number) => (
-                          <div key={i} className="flex items-start gap-2 rounded bg-red-500/5 px-3 py-2 border-l-2 border-red-500">
-                            <p className="text-xs text-gray-300">{issue}</p>
+                        {(latestReport.report.issues as any[]).map((issue: any, i: number) => (
+                          <div key={i} className="flex flex-col gap-1 rounded bg-red-500/5 px-3 py-2 border-l-2 border-red-500">
+                            <span className="text-[10px] uppercase font-semibold text-red-400">{issue.type || 'Issue'}</span>
+                            <p className="text-xs text-gray-300">{typeof issue === 'string' ? issue : issue.message}</p>
                           </div>
                         ))}
                       </div>

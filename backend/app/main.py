@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import stories, characters, chapters, relationships, story_bible, timeline, generation, continuity, dashboard, world_rules
+from app.api import stories, characters, chapters, relationships, story_bible, timeline, generation, continuity, dashboard, world_rules, auth
 
 app = FastAPI(
     title="Story Co-Writer Agent API",
@@ -14,7 +14,7 @@ app = FastAPI(
 # CORS middleware for frontend
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://frontend:3000", "*"],
+    allow_origins=["http://localhost:3000", "http://frontend:3000", "http://127.0.0.1:3000"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -31,6 +31,7 @@ app.include_router(generation.router)
 app.include_router(continuity.router)
 app.include_router(dashboard.router)
 app.include_router(world_rules.router)
+app.include_router(auth.router)
 
 
 @app.get("/")

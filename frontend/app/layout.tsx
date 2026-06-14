@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import Sidebar from "@/components/shared/Sidebar";
 
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Story Co-Writer Agent",
+  title: "StoryVerse AI",
   description: "AI-powered writing assistant with RAG, continuity checking, and story bible management",
+  icons: {
+    icon: "/logo.png",
+    shortcut: "/logo.png",
+    apple: "/logo.png",
+  },
 };
 
 export default function RootLayout({
@@ -17,15 +21,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
-      <body className={`${inter.className} bg-gray-950 text-gray-100 antialiased`}>
-        <div className="flex h-screen overflow-hidden">
-          <Sidebar />
-          <main className="flex-1 overflow-y-auto">
-            <div className="mx-auto max-w-7xl px-6 py-8">
-              {children}
-            </div>
-          </main>
-        </div>
+      <body className={`${inter.className} bg-zinc-950 text-zinc-100 antialiased h-screen overflow-hidden`}>
+        {children}
       </body>
     </html>
   );

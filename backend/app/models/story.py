@@ -1,6 +1,6 @@
 """Story model."""
 
-from sqlalchemy import Column, Integer, String, Text, DateTime, func
+from sqlalchemy import Column, Integer, String, Text, DateTime, func, ForeignKey
 from app.database.connection import Base
 
 
@@ -8,6 +8,7 @@ class Story(Base):
     __tablename__ = "stories"
 
     id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     title = Column(String(255), nullable=False)
     genre = Column(String(100), default="Fantasy")
     tone = Column(String(100), default="Serious")

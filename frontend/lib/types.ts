@@ -83,6 +83,12 @@ export interface StoryBibleCreateInput {
   value: string;
 }
 
+export interface StoryBibleUpdateInput {
+  category?: string;
+  key?: string;
+  value?: string;
+}
+
 // ===== Relationship =====
 export interface Relationship {
   id: number;
@@ -163,12 +169,26 @@ export interface ChatInput {
   message: string;
 }
 
+export interface ContinuityIssue {
+  type: string;
+  severity: "low" | "medium" | "high" | "critical";
+  message: string;
+}
+
 export interface GenerationResponse {
-  content: string;
+  content?: string | null;
   summary?: string | null;
   continuity_passed: boolean;
   continuity_score?: ContinuityScores | null;
-  issues: string[];
+  continuity_confidence?: number;
+  validated_sources?: {
+    story_bible_entries?: number;
+    characters?: number;
+    timeline_events?: number;
+    retrieved_chapters?: number;
+    total_chapters?: number;
+  };
+  issues: ContinuityIssue[];
   suggestions: string[];
 }
 
@@ -190,7 +210,15 @@ export interface ContinuityCheckResponse {
   story_id: number;
   scores: ContinuityScores;
   passed: boolean;
-  issues: string[];
+  continuity_confidence?: number;
+  validated_sources?: {
+    story_bible_entries?: number;
+    characters?: number;
+    timeline_events?: number;
+    retrieved_chapters?: number;
+    total_chapters?: number;
+  };
+  issues: ContinuityIssue[];
   suggestions: string[];
 }
 
@@ -212,6 +240,12 @@ export interface DashboardStats {
   total_characters: number;
   total_chapters: number;
   avg_continuity_score: number;
+  character_consistency: number;
+  timeline_consistency: number;
+  world_rule_compliance: number;
+  total_issues: number;
+  critical_issues: number;
+  warnings: number;
   recent_chapters: RecentChapter[];
 }
 

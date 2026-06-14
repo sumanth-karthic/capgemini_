@@ -18,11 +18,19 @@ class ContinuityScoreBreakdown(BaseModel):
     overall_score: int = 0
 
 
+class ContinuityIssue(BaseModel):
+    type: str
+    severity: str
+    message: str
+
+
 class ContinuityCheckResponse(BaseModel):
     story_id: int
     scores: ContinuityScoreBreakdown
     passed: bool
-    issues: List[str] = []
+    continuity_confidence: float = 0.0
+    validated_sources: dict = {}
+    issues: List[ContinuityIssue] = []
     suggestions: List[str] = []
 
 

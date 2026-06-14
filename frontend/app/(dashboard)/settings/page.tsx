@@ -47,8 +47,8 @@ export default function SettingsPage() {
             {[
               { label: "Frontend", value: "Next.js 15 + React + TailwindCSS" },
               { label: "Backend", value: "FastAPI + Python" },
-              { label: "AI Model", value: "Gemini 2.5 Flash" },
-              { label: "Embeddings", value: "text-embedding-004 (768d)" },
+              { label: "AI Model", value: "Llama 3.3 70B (Groq)" },
+              { label: "Embeddings", value: "all-MiniLM-L6-v2 (384d)" },
               { label: "Agent", value: "LangChain (3 tools)" },
               { label: "Database", value: "PostgreSQL + pgvector" },
               { label: "RAG Strategy", value: "Summary-first retrieval" },
@@ -68,7 +68,7 @@ export default function SettingsPage() {
           <p className="text-xs text-gray-400 leading-relaxed">
             Story Co-Writer Agent is an AI-powered writing assistant that helps writers maintain story consistency,
             manage character arcs, preserve world rules, generate scenes and dialogues, and perform continuity
-            checking using Retrieval-Augmented Generation (RAG) with Gemini 2.5 Flash and pgvector.
+            checking using Retrieval-Augmented Generation (RAG) with Llama 3.3 70B via Groq and pgvector.
           </p>
         </div>
       </div>

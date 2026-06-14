@@ -1,8 +1,10 @@
 -- Seed data for Story Co-Writer Agent MVP Demo
 
 -- Sample Story with Director Controls
-INSERT INTO stories (title, genre, tone, pov, creativity_level, synopsis, setting, status)
+-- user_id references the default admin user inserted by schema.sql
+INSERT INTO stories (user_id, title, genre, tone, pov, creativity_level, synopsis, setting, status)
 VALUES (
+    (SELECT id FROM users WHERE username = 'admin'),
     'The Shattered Crown',
     'Fantasy',
     'Dark',
@@ -30,13 +32,8 @@ INSERT INTO relationships (story_id, character1_id, character2_id, relationship_
 VALUES
 (1, 1, 2, 'allies', 'Initially distrustful partners who develop a deep bond through shared danger. Sera is the first person Kael trusts with the secret of his heritage.');
 
--- World Rules
-INSERT INTO world_rules (story_id, category, rule_name, rule_description)
-VALUES
-(1, 'magic', 'Crown Fragment Magic', 'Magic can only be wielded by those who possess a fragment of the Shattered Crown. Each fragment grants a different type of magic. Using a fragment slowly corrupts the bearer unless they are of royal blood.'),
-(1, 'magic', 'Shadow Magic', 'Shadow magic does not require a crown fragment — it is an innate ability that manifests in one in ten thousand people. Shadow mages are feared and hunted by the Crown Guard.'),
-(1, 'geography', 'The Veil', 'A wall of perpetual darkness at the northern border of Verath. Nothing that enters the Veil has ever returned. The darkness is slowly expanding southward.'),
-(1, 'politics', 'The Crown Guard', 'An elite military order that controls the largest collection of crown fragments. They rule Verath in the absence of a true monarch and suppress all magic users outside their ranks.');
+-- World Rules (now part of Story Bible)
+-- (Omitted here, inserted into story_bible below)
 
 -- Story Chapter
 INSERT INTO story_chapters (story_id, chapter_number, title, content, summary)
@@ -60,11 +57,11 @@ The knight lay on the kitchen floor, his armor cracked like an eggshell, dark bl
 -- Story Bible entries
 INSERT INTO story_bible (story_id, category, key, value)
 VALUES
-(1, 'characters', 'Kael Ashford', 'Protagonist. Young blacksmith, secret heir to throne. Has crown fragment. Brave but self-doubting.'),
-(1, 'characters', 'Sera Nighthollow', 'Deuteragonist. Shadow mage and former thief. Kael''s trusted ally.'),
-(1, 'world', 'Crown Fragment Magic', 'Magic requires crown fragments. Corrupts non-royal bearers. Different fragments = different magic types.'),
-(1, 'world', 'The Veil', 'Expanding wall of darkness at northern border. Nothing returns from it.'),
-(1, 'timeline', 'The Shattering', 'Ancient event that broke the crown into fragments. Led to current political order.');
+(1, 'world_rule', 'Crown Fragment Magic', 'Magic can only be wielded by those who possess a fragment of the Shattered Crown. Each fragment grants a different type of magic. Using a fragment slowly corrupts the bearer unless they are of royal blood.'),
+(1, 'world_rule', 'Shadow Magic', 'Shadow magic does not require a crown fragment — it is an innate ability that manifests in one in ten thousand people. Shadow mages are feared and hunted by the Crown Guard.'),
+(1, 'location', 'The Veil', 'An expanding wall of perpetual darkness at the northern border of Verath. Nothing that enters the Veil has ever returned.'),
+(1, 'organization', 'The Crown Guard', 'An elite military order that controls the largest collection of crown fragments. They rule Verath in the absence of a true monarch and suppress all magic users outside their ranks.'),
+(1, 'plot_note', 'The Shattering Truth', 'The ancient crown was shattered intentionally by the last true king to prevent a greater evil, scattering fragments across Verath.');
 
 -- Timeline Events
 INSERT INTO story_timeline (story_id, chapter_id, event_title, event_description, event_order)

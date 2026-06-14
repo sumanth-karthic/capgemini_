@@ -4,16 +4,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.rag.retriever import (
     retrieve_relevant_characters,
     retrieve_relevant_chapters,
-    retrieve_relevant_world_rules,
     retrieve_relevant_bible_entries,
     retrieve_all_characters,
-    retrieve_all_world_rules,
     retrieve_timeline,
 )
 
 
 async def assemble_context(db: AsyncSession, story_id: int, query: str) -> str:
-    """Assemble full story context for Gemini generation.
+    """Assemble full story context for LLM generation.
 
     Uses RAG for semantic retrieval where embeddings exist,
     falls back to full retrieval for complete context.
@@ -31,14 +29,7 @@ async def assemble_context(db: AsyncSession, story_id: int, query: str) -> str:
         ])
         sections.append(f"=== CHARACTERS ===\n{chars_text}")
 
-    # 2. World Rules — full list
-    all_rules = await retrieve_all_world_rules(db, story_id)
-    if all_rules:
-        rules_text = "\n".join([
-            f"  - {r['rule_name']} [{r['category']}]: {r['rule_description']}"
-            for r in all_rules
-        ])
-        sections.append(f"=== WORLD RULES ===\n{rules_text}")
+
 
     # 3. Timeline — chronological events
     timeline = await retrieve_timeline(db, story_id)
@@ -59,8 +50,9 @@ async def assemble_context(db: AsyncSession, story_id: int, query: str) -> str:
                 for c in chapters
             ])
             sections.append(f"=== PREVIOUS CHAPTERS (summaries) ===\n{chaps_text}")
-    except Exception:
-        pass  # No embeddings yet, skip RAG chapters
+    except Exception as e:
+        print(f"Error retrieving chapters: {e}")
+        await db.rollback()
 
     # 5. Story Bible — RAG retrieval
     try:
@@ -71,7 +63,8 @@ async def assemble_context(db: AsyncSession, story_id: int, query: str) -> str:
                 for b in bible
             ])
             sections.append(f"=== STORY BIBLE ===\n{bible_text}")
-    except Exception:
-        pass  # No embeddings yet
+    except Exception as e:
+        print(f"Error retrieving bible: {e}")
+        await db.rollback()
 
     return "\n\n".join(sections) if sections else "No story context available yet. This is a new story."

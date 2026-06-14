@@ -1,11 +1,29 @@
 -- Story Co-Writer Agent: Database Schema
 -- PostgreSQL + pgvector
+-- Run order: 01-pgvector.sql → 02-schema.sql → 03-seed.sql
+
+-- ============================================
+-- USERS (Authentication)
+-- ============================================
+CREATE TABLE IF NOT EXISTS users (
+    id SERIAL PRIMARY KEY,
+    username VARCHAR(255) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Default admin user (password: admin123)
+-- Change this password immediately in production.
+INSERT INTO users (username, password_hash)
+VALUES ('admin', '$2b$12$tpFdmzO7Z6aJ6PJTUHvGkeHUFhiyqQWrZ1c1Zal/hXxFAIRJKlpQu')
+ON CONFLICT (username) DO NOTHING;
 
 -- ============================================
 -- STORIES
 -- ============================================
 CREATE TABLE IF NOT EXISTS stories (
     id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     title VARCHAR(255) NOT NULL,
     genre VARCHAR(100) DEFAULT 'Fantasy',
     tone VARCHAR(100) DEFAULT 'Serious',
@@ -29,7 +47,7 @@ CREATE TABLE IF NOT EXISTS characters (
     description TEXT,
     backstory TEXT,
     traits JSONB DEFAULT '[]'::jsonb,
-    embedding vector(768),
+    embedding vector(384),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
@@ -56,7 +74,7 @@ CREATE TABLE IF NOT EXISTS world_rules (
     category VARCHAR(100) NOT NULL,
     rule_name VARCHAR(255) NOT NULL,
     rule_description TEXT NOT NULL,
-    embedding vector(768),
+    embedding vector(384),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
@@ -70,8 +88,8 @@ CREATE TABLE IF NOT EXISTS story_chapters (
     title VARCHAR(255),
     content TEXT,
     summary TEXT,
-    embedding vector(768),
-    summary_embedding vector(768),
+    embedding vector(384),
+    summary_embedding vector(384),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
@@ -85,7 +103,7 @@ CREATE TABLE IF NOT EXISTS story_bible (
     category VARCHAR(100) NOT NULL,
     key VARCHAR(255) NOT NULL,
     value TEXT NOT NULL,
-    embedding vector(768),
+    embedding vector(384),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
@@ -135,6 +153,7 @@ CREATE TABLE IF NOT EXISTS character_arcs (
 -- ============================================
 -- INDEXES
 -- ============================================
+CREATE INDEX idx_stories_user_id ON stories(user_id);
 CREATE INDEX idx_characters_story_id ON characters(story_id);
 CREATE INDEX idx_relationships_story_id ON relationships(story_id);
 CREATE INDEX idx_world_rules_story_id ON world_rules(story_id);

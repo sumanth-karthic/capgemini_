@@ -3,7 +3,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from app.models.chapter import StoryChapter
-from app.services.gemini_service import generate_summary
+from app.services.groq_service import generate_summary
 from app.services.embedding_service import generate_embedding
 
 
@@ -15,7 +15,7 @@ async def summarize_and_embed_chapter(db: AsyncSession, chapter_id: int) -> dict
     if not chapter or not chapter.content:
         return {"summary": None, "embedded": False}
 
-    # Generate summary via Gemini
+    # Generate summary via Groq
     summary = await generate_summary(chapter.content)
     chapter.summary = summary
 
@@ -27,5 +27,6 @@ async def summarize_and_embed_chapter(db: AsyncSession, chapter_id: int) -> dict
     chapter.summary_embedding = summary_embedding
 
     await db.flush()
+    await db.commit()
 
     return {"summary": summary, "embedded": True}

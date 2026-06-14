@@ -18,10 +18,10 @@ async def retrieve_relevant_characters(
 
     sql = text("""
         SELECT id, name, role, description, backstory, traits,
-               1 - (embedding <=> :query_embedding::vector) as similarity
+               1 - (embedding <=> CAST(:query_embedding AS vector)) as similarity
         FROM characters
         WHERE story_id = :story_id AND embedding IS NOT NULL
-        ORDER BY embedding <=> :query_embedding::vector
+        ORDER BY embedding <=> CAST(:query_embedding AS vector)
         LIMIT :limit
     """)
 
@@ -48,10 +48,10 @@ async def retrieve_relevant_chapters(
     # First try summary embeddings
     sql = text("""
         SELECT id, chapter_number, title, summary, content,
-               1 - (summary_embedding <=> :query_embedding::vector) as similarity
+               1 - (summary_embedding <=> CAST(:query_embedding AS vector)) as similarity
         FROM story_chapters
         WHERE story_id = :story_id AND summary_embedding IS NOT NULL
-        ORDER BY summary_embedding <=> :query_embedding::vector
+        ORDER BY summary_embedding <=> CAST(:query_embedding AS vector)
         LIMIT :limit
     """)
 
@@ -72,10 +72,10 @@ async def retrieve_relevant_chapters(
     # Fallback to full content embeddings
     sql = text("""
         SELECT id, chapter_number, title, summary, content,
-               1 - (embedding <=> :query_embedding::vector) as similarity
+               1 - (embedding <=> CAST(:query_embedding AS vector)) as similarity
         FROM story_chapters
         WHERE story_id = :story_id AND embedding IS NOT NULL
-        ORDER BY embedding <=> :query_embedding::vector
+        ORDER BY embedding <=> CAST(:query_embedding AS vector)
         LIMIT :limit
     """)
 
@@ -101,10 +101,10 @@ async def retrieve_relevant_world_rules(
 
     sql = text("""
         SELECT id, category, rule_name, rule_description,
-               1 - (embedding <=> :query_embedding::vector) as similarity
+               1 - (embedding <=> CAST(:query_embedding AS vector)) as similarity
         FROM world_rules
         WHERE story_id = :story_id AND embedding IS NOT NULL
-        ORDER BY embedding <=> :query_embedding::vector
+        ORDER BY embedding <=> CAST(:query_embedding AS vector)
         LIMIT :limit
     """)
 
@@ -130,10 +130,10 @@ async def retrieve_relevant_bible_entries(
 
     sql = text("""
         SELECT id, category, key, value,
-               1 - (embedding <=> :query_embedding::vector) as similarity
+               1 - (embedding <=> CAST(:query_embedding AS vector)) as similarity
         FROM story_bible
         WHERE story_id = :story_id AND embedding IS NOT NULL
-        ORDER BY embedding <=> :query_embedding::vector
+        ORDER BY embedding <=> CAST(:query_embedding AS vector)
         LIMIT :limit
     """)
 

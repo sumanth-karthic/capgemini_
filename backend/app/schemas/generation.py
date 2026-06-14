@@ -28,10 +28,14 @@ class ChatRequest(BaseModel):
     message: str
 
 
+from app.schemas.continuity import ContinuityIssue
+
 class GenerationResponse(BaseModel):
-    content: str
+    content: Optional[str] = None
     summary: Optional[str] = None
     continuity_passed: bool = True
     continuity_score: Optional[dict] = None
-    issues: List[str] = []
+    continuity_confidence: float = 0.0
+    validated_sources: dict = {}
+    issues: List[ContinuityIssue] = []
     suggestions: List[str] = []

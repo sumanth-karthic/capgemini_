@@ -30,11 +30,13 @@ services:
       - "8000:8000"
     volumes:
       - ./backend:/app
+    env_file:
+      - ./backend/.env
     environment:
       DATABASE_URL: postgresql+asyncpg://postgres:1253@postgres:5432/story_cowriter
-      GEMINI_API_KEY: ${GEMINI_API_KEY:-AQ.Ab8RN6LGW1s7zYy5wvjiAahejwhs21mNhQQH3i7Q0VppDpor8A}
-      EMBEDDING_MODEL: models/text-embedding-004
-      LLM_MODEL: gemini-2.5-flash
+      LLM_MODEL: llama-3.3-70b-versatile
+      EMBEDDING_MODEL: sentence-transformers/all-MiniLM-L6-v2
+      ENABLE_AUTO_REGENERATION: "false"
     depends_on:
       postgres:
         condition: service_healthy

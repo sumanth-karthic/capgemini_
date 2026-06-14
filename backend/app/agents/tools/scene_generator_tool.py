@@ -6,7 +6,7 @@ from langchain_core.tools import tool
 @tool
 def generate_scene(prompt: str, story_id: int = 1) -> str:
     """Generate a story scene based on a prompt and the current story context.
-    This tool retrieves relevant context via RAG and generates a scene using Gemini.
+    This tool retrieves relevant context via RAG and generates a scene using the LLM.
 
     Args:
         prompt: Description of the scene to generate

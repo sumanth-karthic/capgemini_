@@ -3,14 +3,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import Image from "next/image";
+
+import { BarChart3, BookOpen, Users, ScrollText, Clock, CheckCircle, Settings } from "lucide-react";
+
 const navItems = [
-  { href: "/", label: "Dashboard", icon: "📊" },
-  { href: "/stories", label: "Stories", icon: "📖" },
-  { href: "/characters", label: "Characters", icon: "👤" },
-  { href: "/story-bible", label: "Story Bible", icon: "📜" },
-  { href: "/timeline", label: "Timeline", icon: "⏱️" },
-  { href: "/continuity", label: "Continuity", icon: "✅" },
-  { href: "/settings", label: "Settings", icon: "⚙️" },
+  { href: "/stories", label: "Stories", icon: BookOpen },
+  { href: "/characters", label: "Characters", icon: Users },
+  { href: "/story-bible", label: "Story Bible", icon: ScrollText },
+  { href: "/timeline", label: "Timeline", icon: Clock },
+  { href: "/continuity", label: "Continuity", icon: CheckCircle },
+  { href: "/", label: "Dashboard", icon: BarChart3 },
+  { href: "/settings", label: "Settings", icon: Settings },
 ];
 
 export default function Sidebar() {
@@ -20,12 +24,9 @@ export default function Sidebar() {
     <aside className="flex h-screen w-64 flex-col border-r border-gray-800 bg-gray-950/50 backdrop-blur-xl">
       {/* Logo */}
       <div className="flex items-center gap-3 border-b border-gray-800 px-6 py-5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-violet-600 to-cyan-500 text-lg font-bold">
-          S
-        </div>
+        <Image src="/logo.png" alt="StoryVerse AI Logo" width={36} height={36} className="h-9 w-9 rounded-lg object-contain bg-gray-900" />
         <div>
-          <h1 className="text-sm font-bold tracking-tight gradient-text">Story Co-Writer</h1>
-          <p className="text-[10px] text-gray-500 uppercase tracking-widest">AI Agent</p>
+          <h1 className="text-base font-bold tracking-tight gradient-text">StoryVerse AI</h1>
         </div>
       </div>
 
@@ -38,24 +39,35 @@ export default function Sidebar() {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
+              className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-all duration-150 ${
                 isActive
-                  ? "bg-violet-600/20 text-violet-400 border border-violet-500/30"
+                  ? "bg-gray-800/80 text-gray-100 shadow-sm border border-gray-700/50"
                   : "text-gray-400 hover:bg-gray-800/50 hover:text-gray-200"
               }`}
             >
-              <span className="text-lg">{item.icon}</span>
+              <item.icon className={`h-[18px] w-[18px] ${isActive ? "text-violet-400" : "text-gray-500"}`} />
               {item.label}
             </Link>
           );
         })}
       </nav>
 
-      {/* Footer */}
-      <div className="border-t border-gray-800 px-6 py-4">
-        <p className="text-[10px] text-gray-600 uppercase tracking-widest">
-          Gemini 2.5 Flash • RAG • pgvector
-        </p>
+      <div className="border-t border-gray-800 p-3">
+        <button
+          onClick={async () => {
+            try {
+              const { logout } = await import("@/lib/api");
+              await logout();
+              window.location.href = "/login";
+            } catch (err) {
+              console.error("Logout failed", err);
+            }
+          }}
+          className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-red-400 hover:bg-red-950/30 hover:text-red-300 transition-all duration-150"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          Logout
+        </button>
       </div>
     </aside>
   );

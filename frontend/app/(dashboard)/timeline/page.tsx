@@ -3,8 +3,13 @@
 import { useEffect, useState } from "react";
 import Header from "@/components/shared/Header";
 import LoadingSpinner from "@/components/shared/LoadingSpinner";
-import { getStories, getTimeline, createTimelineEvent, deleteTimelineEvent } from "@/lib/api";
+import DeleteConfirmModal from "@/components/shared/DeleteConfirmModal";
+import { getStories, getTimeline, createTimelineEvent, updateTimelineEvent, deleteTimelineEvent } from "@/lib/api";
 import type { Story, TimelineEvent, TimelineEventCreateInput } from "@/lib/types";
+
+const EMPTY_FORM: TimelineEventCreateInput = {
+  story_id: 0, event_title: "", event_description: "", event_order: 0,
+};
 
 export default function TimelinePage() {
   const [stories, setStories] = useState<Story[]>([]);
@@ -12,9 +17,13 @@ export default function TimelinePage() {
   const [timeline, setTimeline] = useState<TimelineEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState<TimelineEventCreateInput>({
-    story_id: 0, event_title: "", event_description: "", event_order: 0,
-  });
+  const [form, setForm] = useState<TimelineEventCreateInput>({ ...EMPTY_FORM });
+
+  // Edit mode
+  const [editingEventId, setEditingEventId] = useState<number | null>(null);
+
+  // Delete modal
+  const [deleteTarget, setDeleteTarget] = useState<TimelineEvent | null>(null);
 
   useEffect(() => {
     getStories()
@@ -35,22 +44,54 @@ export default function TimelinePage() {
   const handleCreate = async () => {
     if (!form.event_title.trim()) return;
     try {
-      const event = await createTimelineEvent({
-        ...form,
-        story_id: selectedStory,
-        event_order: form.event_order || timeline.length + 1,
-      });
-      setTimeline([...timeline, event].sort((a, b) => a.event_order - b.event_order));
+      if (editingEventId !== null) {
+        const updated = await updateTimelineEvent(editingEventId, {
+          event_title: form.event_title,
+          event_description: form.event_description,
+          event_order: form.event_order,
+        });
+        setTimeline(
+          timeline.map((e) => (e.id === editingEventId ? updated : e))
+            .sort((a, b) => a.event_order - b.event_order)
+        );
+      } else {
+        const event = await createTimelineEvent({
+          ...form,
+          story_id: selectedStory,
+          event_order: form.event_order || timeline.length + 1,
+        });
+        setTimeline([...timeline, event].sort((a, b) => a.event_order - b.event_order));
+      }
       setShowForm(false);
-      setForm({ story_id: 0, event_title: "", event_description: "", event_order: 0 });
-    } catch { alert("Failed to create event"); }
+      setEditingEventId(null);
+      setForm({ ...EMPTY_FORM });
+    } catch { alert(editingEventId ? "Failed to update event" : "Failed to create event"); }
   };
 
-  const handleDelete = async (id: number) => {
+  const handleEdit = (event: TimelineEvent) => {
+    setForm({
+      story_id: event.story_id,
+      event_title: event.event_title,
+      event_description: event.event_description || "",
+      event_order: event.event_order,
+    });
+    setEditingEventId(event.id);
+    setShowForm(true);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget) return;
     try {
-      await deleteTimelineEvent(id);
-      setTimeline(timeline.filter((e) => e.id !== id));
+      await deleteTimelineEvent(deleteTarget.id);
+      setTimeline(timeline.filter((e) => e.id !== deleteTarget.id));
     } catch { alert("Failed to delete event"); }
+    finally { setDeleteTarget(null); }
+  };
+
+  const handleCancelForm = () => {
+    setShowForm(false);
+    setEditingEventId(null);
+    setForm({ ...EMPTY_FORM });
   };
 
   return (
@@ -64,7 +105,7 @@ export default function TimelinePage() {
               className="rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-white focus:border-violet-500 focus:outline-none">
               {stories.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
             </select>
-            <button onClick={() => setShowForm(!showForm)}
+            <button onClick={() => showForm ? handleCancelForm() : setShowForm(true)}
               className="rounded-lg bg-gradient-to-r from-violet-600 to-cyan-600 px-4 py-2 text-sm font-medium text-white hover:opacity-90 transition-opacity">
               {showForm ? "Cancel" : "+ Add Event"}
             </button>
@@ -90,7 +131,7 @@ export default function TimelinePage() {
             <div className="flex items-end">
               <button onClick={handleCreate} disabled={!form.event_title.trim()}
                 className="rounded-lg bg-violet-600 px-6 py-2 text-sm font-medium text-white hover:bg-violet-700 disabled:opacity-50 transition-all">
-                Add Event
+                {editingEventId ? "Update Event" : "Add Event"}
               </button>
             </div>
             <div className="md:col-span-3">
@@ -120,10 +161,23 @@ export default function TimelinePage() {
                           <p className="text-xs text-gray-400 mt-1">{event.event_description}</p>
                         )}
                       </div>
-                      <button onClick={() => handleDelete(event.id)}
-                        className="opacity-0 group-hover:opacity-100 text-xs text-red-400 hover:text-red-300 transition-all">
-                        ✕
-                      </button>
+                      {/* Edit / Delete Buttons */}
+                      <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-all">
+                        <button
+                          onClick={() => handleEdit(event)}
+                          className="h-7 w-7 rounded-md flex items-center justify-center text-gray-400 hover:text-white hover:bg-gray-700/80 transition-all text-xs"
+                          title="Edit"
+                        >
+                          ✏️
+                        </button>
+                        <button
+                          onClick={() => setDeleteTarget(event)}
+                          className="h-7 w-7 rounded-md flex items-center justify-center text-gray-400 hover:text-red-400 hover:bg-gray-700/80 transition-all text-xs"
+                          title="Delete"
+                        >
+                          🗑️
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -137,6 +191,14 @@ export default function TimelinePage() {
           )}
         </div>
       )}
+
+      {/* Delete Confirmation Modal */}
+      <DeleteConfirmModal
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDeleteConfirm}
+        itemName="Event"
+      />
     </div>
   );
 }

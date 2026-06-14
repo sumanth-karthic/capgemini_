@@ -13,6 +13,6 @@ class StoryBible(Base):
     category = Column(String(100), nullable=False)
     key = Column(String(255), nullable=False)
     value = Column(Text, nullable=False)
-    embedding = Column(Vector(768))
+    embedding = Column(Vector(384))
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())

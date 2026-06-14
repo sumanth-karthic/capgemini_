@@ -1,7 +1,7 @@
 """Story schemas."""
 
 from pydantic import BaseModel, Field
-from typing import Optional, List
+from typing import Optional, List, Literal
 from datetime import datetime
 
 
@@ -65,7 +65,7 @@ class ChapterResponse(BaseModel):
 
 class StoryBibleCreate(BaseModel):
     story_id: int
-    category: str
+    category: Literal["world_rule", "location", "organization", "plot_note"]
     key: str
     value: str
 
@@ -73,13 +73,19 @@ class StoryBibleCreate(BaseModel):
 class StoryBibleResponse(BaseModel):
     id: int
     story_id: int
-    category: str
+    category: Literal["world_rule", "location", "organization", "plot_note"]
     key: str
     value: str
     created_at: datetime
 
     class Config:
         from_attributes = True
+
+
+class StoryBibleUpdate(BaseModel):
+    category: Optional[Literal["world_rule", "location", "organization", "plot_note"]] = None
+    key: Optional[str] = None
+    value: Optional[str] = None
 
 
 class RelationshipCreate(BaseModel):
